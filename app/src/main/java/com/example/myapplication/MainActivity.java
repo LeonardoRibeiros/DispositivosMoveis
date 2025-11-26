@@ -1,40 +1,47 @@
 package com.example.myapplication;
 
-import android.os.Bundle;
-import android.view.View;
-import android.widget.Button;
-import android.widget.TextView;
-
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
+import android.os.Bundle;
+import android.util.Log;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements FragmentA.OnDataPass {
 
-    private int contador = 0;
+    private static final String TAG = "MainActivity";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        getString(R.string.hello);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
-        TextView tv = findViewById(R.id.textView);
-        Button buttonClick = findViewById(R.id.button);
 
-        buttonClick.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                contador++;
-                tv.setText(String.valueOf(contador));
-            }
-        });
+        if (savedInstanceState == null) {
+            FragmentA fragmentA = new FragmentA();
+            FragmentManager fragmentManager = getSupportFragmentManager();
+            FragmentTransaction fragmentTransaction = fragmentManager.beginTransaction();
+            fragmentTransaction.add(R.id.fragment_container, fragmentA, "FragmentA_TAG");
+            fragmentTransaction.commit();
+            Log.d(TAG, "FragmentA adicionado.");
+        }
+    }
+
+    @Override
+    public void onDataSent(String nome, String email) {
+        Log.d(TAG, "Dados recebidos na Activity: Nome=" + nome + ", Email=" + email);
+
+        Bundle args = new Bundle();
+        args.putString(FragmentB.ARG_NOME, nome);
+        args.putString(FragmentB.ARG_EMAIL, email);
+
+        FragmentB fragmentB = new FragmentB();
+        fragmentB.setArguments(args);
+
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        FragmentTransaction fragmentTransaction = fragmentManager.beginTransaction();
+
+        fragmentTransaction.replace(R.id.fragment_container, fragmentB, "FragmentB_TAG");
+        fragmentTransaction.addToBackStack(null);
+        fragmentTransaction.commit();
+        Log.d(TAG, "Transição para FragmentB realizada com sucesso.");
     }
 }
