@@ -1,4 +1,8 @@
 <resources>
     <string name="app_name">My Application</string>
-    <string name="hello">Hi</string>
+    <string-array name="shape_options">
+        <item>Traço Livre</item>
+        <item>Retângulo</item>
+        <item>Círculo</item>
+    </string-array>
 </resources>
