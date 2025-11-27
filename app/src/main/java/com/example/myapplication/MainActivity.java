@@ -1,40 +1,53 @@
 package com.example.myapplication;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ListView;
 import android.widget.TextView;
-
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import java.util.Random;
 
 public class MainActivity extends AppCompatActivity {
-
-    private int contador = 0;
+    ListView lv;
+    DAOPlaneta daoPlaneta;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        getString(R.string.hello);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
-        TextView tv = findViewById(R.id.textView);
-        Button buttonClick = findViewById(R.id.button);
+        lv=findViewById(R.id.listview);
 
-        buttonClick.setOnClickListener(new View.OnClickListener() {
+
+//        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+//                android.R.layout.simple_list_item_1,
+//                android.R.id.text1,
+//                nomes);
+        daoPlaneta= new DAOPlaneta();
+        PlanetaAdapter planetaAdapter = new PlanetaAdapter( this,
+                R.layout.item_lista,
+                daoPlaneta.listplanetas);
+        lv.setAdapter(planetaAdapter);
+        lv.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
-            public void onClick(View view) {
-                contador++;
-                tv.setText(String.valueOf(contador));
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                Intent intent=new Intent(getApplicationContext(),ActivityB.class);
+                //Setando objeto serializado no bundle
+                intent.putExtra("planeta",daoPlaneta.listplanetas.get(position));
+
+                startActivity(intent);
+
             }
         });
+
+
+
+
     }
+
+
 }
