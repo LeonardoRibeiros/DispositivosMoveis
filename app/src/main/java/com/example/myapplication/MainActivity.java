@@ -1,40 +1,72 @@
 package com.example.myapplication;
 
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.AdapterView;
 import android.widget.Button;
-import android.widget.TextView;
-
-import androidx.activity.EdgeToEdge;
+import android.widget.EditText;
+import android.widget.ListView;
+import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
-
-    private int contador = 0;
-
+    SQLiteDatabase db;
+    Button buttonInsere;
+    EditText editText;
+    ListView listView;
+    ArrayList<Nota> notas = new ArrayList<Nota>();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        getString(R.string.hello);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
-        TextView tv = findViewById(R.id.textView);
-        Button buttonClick = findViewById(R.id.button);
+        buttonInsere=findViewById(R.id.buttonInsere);
+        editText=findViewById(R.id.edText);
+        listView=findViewById(R.id.listView);
 
-        buttonClick.setOnClickListener(new View.OnClickListener() {
+        db=openOrCreateDatabase("minhasnotinhas",MODE_PRIVATE, null);
+        db.execSQL("CREATE TABLE IF NOT EXISTS notas (id INTEGER PRIMARY KEY AUTOINCREMENT , txt TEXT)");
+        buttonInsere.setOnClickListener(v->{
+            insereNota(editText.getText().toString());
+        });
+        listView.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
             @Override
-            public void onClick(View view) {
-                contador++;
-                tv.setText(String.valueOf(contador));
+            public boolean onItemLongClick(AdapterView<?> adapterView, View view, int i, long l) {
+                Nota n =(Nota)adapterView.getItemAtPosition(i);
+                db.delete("notas","id=?",new String [] {Integer.toString(n.id)});
+                Toast.makeText(getApplicationContext(),Integer.toString(n.id),Toast.LENGTH_LONG).show();
+                carregaNota();
+                return false;
             }
         });
+        carregaNota();
+    }
+    public String insereNota(String txt){
+        ContentValues cv = new ContentValues();
+        cv.put("txt",txt);
+        db.insert("notas",null, cv);
+        carregaNota();
+        return "Nota inserida";
+    }
+    public void carregaNota(){
+        Cursor cursor=db.rawQuery("SELECT * FROM notas ",null);
+        cursor.moveToFirst();
+        notas.clear();
+        while(!cursor.isAfterLast()){
+            int columnid =cursor.getColumnIndex("id");
+            int columnTxt =cursor.getColumnIndex("txt");
+            int id=cursor.getInt(columnid);
+            String txt=cursor.getString(columnTxt);
+            notas.add (new Nota(id,txt));
+            cursor.moveToNext();
+        }
+
+        AdapterNota adapter =new AdapterNota(getApplicationContext(),
+                android.R.layout.simple_list_item_1,
+                notas);
+        listView.setAdapter(adapter);
     }
 }
